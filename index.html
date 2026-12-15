@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tipmate — Shift tip calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#321e32;--red:#e74436;--line:#eee5df}
+body{margin:0;background:#fff7eb;color:var(--ink);font:16px Arial,sans-serif}
+main{width:min(740px,92%);margin:auto;padding:28px 0 70px}
+header,.flex,label,button,.name{display:flex;align-items:center;gap:9px}
+header,.flex{justify-content:space-between}
+header{font-weight:900;font-size:25px;letter-spacing:-1.4px}
+button,input{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;font-size:14px;font-weight:bold;min-height:44px;justify-content:center;transition:.18s}
+button:hover{transform:translateY(-2px);filter:brightness(.94)}
+button:disabled{opacity:.35;cursor:default}
+svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.hero{position:relative;margin:30px 0}
+h1{font-size:clamp(28px,5.4vw,47px);letter-spacing:-.063em;line-height:1.06;margin:0;font-weight:900}
+em{color:var(--red);font-style:normal}
+#coin{width:26%;height:auto;position:absolute;right:0;top:50%;transform:translateY(-50%);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px;rotate:3deg}}
+section{background:white;border:1px solid #ecdfd5;border-radius:26px;padding:30px;box-shadow:0 6px 0 #f1e5d7,0 15px 40px #562b1910}
+.pools{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-bottom:1px solid var(--line);padding-bottom:26px}
+label{font-weight:bold;font-size:15px}
+.field{display:flex;align-items:center;background:#fffcf8;border:1.5px solid #e6dcd5;border-radius:13px;margin-top:10px;padding:14px;font-size:24px;font-weight:bold;gap:10px}
+.field:focus-within{border-color:var(--red)}
+input{min-width:0;width:100%;margin:0;border:none;background:none;outline-offset:4px}
+.field input{outline:none}
+::placeholder{color:#ab9fa1}
+h2{font-size:21px;letter-spacing:-.8px}
+.controls{margin:9px 0}
+small,output{font-size:14px;background:#fff0e8;border-radius:9px;padding:7px 10px;font-weight:bold;letter-spacing:0}
+.controls button{border:1px solid #eadfda;border-radius:12px;padding:0 14px;gap:6px}
+#add{background:var(--ink);color:white;border-color:transparent}
+.row{display:grid;grid-template-columns:32% 1fr 78px;align-items:center;gap:18px;min-height:67px;border-bottom:1px solid var(--line);animation:enter .32s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}}
+.name{font-weight:bold;overflow-wrap:anywhere}
+.name svg{width:39px;height:39px;flex:none}
+output{text-align:center;background:#f8f4f1}
+input[type=range]{appearance:none;cursor:pointer;height:44px;background:linear-gradient(to right,var(--red) var(--p),#eee8e5 var(--p)) center/100% 7px no-repeat}
+input::-webkit-slider-thumb{appearance:none;width:23px;height:23px;background:white;border:6px solid var(--red);border-radius:50%;box-shadow:0 2px 6px #54272333}
+input::-moz-range-thumb{background:white;border:6px solid var(--red);border-radius:50%}
+.summary{font-size:14px;color:#73646d;margin:22px 0}
+.summary b{color:var(--ink)}
+#calc{background:var(--red);color:white;width:100%;height:57px;font-size:18px;border-radius:15px;box-shadow:0 4px #b83129;gap:14px}
+#calc:active{transform:translateY(3px);box-shadow:none}
+#results{margin-top:22px;animation:enter .4s}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:right;padding:15px 0;border-bottom:1px solid var(--line)}
+:first-child:is(td,th){text-align:left}
+td:last-child,tfoot{font-weight:bold}
+#error{color:#ac2520}
+@media(max-width:620px){
+main{padding-top:14px}
+.hero{margin:20px 0 24px}
+h1{font-size:5.7vw}
+section{padding:18px 14px;border-radius:20px}
+.pools{gap:10px;padding-bottom:19px}
+label,.summary{font-size:13px;gap:5px}
+.field{font-size:20px;padding:12px 9px;gap:5px}
+h2{font-size:18px}
+.controls button{font-size:12px;padding:0 8px;gap:3px}
+.controls .flex{gap:5px}
+.controls svg{width:15px}
+.row{grid-template-columns:1fr auto;gap:0;padding:10px 0 2px}
+.name svg{width:32px;height:32px}
+.row input{grid-row:2;grid-column:1/3}
+table{font-size:12px}#results{overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:370px){.controls{gap:4px}.controls h2{font-size:16px}.controls small{padding:5px}.controls button{white-space:nowrap;padding:0 6px}.controls svg{width:12px}}
+</style>
+<main>
+<header><div class="name"><svg viewBox="0 0 40 40"><path fill="#e74436" stroke="none" d="M20 0Q37 0 40 20Q39 40 20 40Q1 40 0 20Q1 0 20 0"/><path stroke="white" stroke-width="4" d="M10 14h21M21 8l-5 18q-1 8 9 2"/></svg>tipmate</div>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button></header>
+<div class="hero"><h1>ever got your tips stolen?<br><em>make the math tonight!</em></h1>
+<svg id="coin" aria-hidden="true" viewBox="0 0 200 150" stroke-width="3" style="stroke-width:3">
+<path d="M12 59h35M22 70h16M8 81h23M124 138h56M46 138h35"/>
+<path fill="#ff5742" d="M83 47Q47 27 16 42Q37 48 39 55Q52 53 73 70Z"/>
+<path stroke-width="9" d="M90 95l-26 24-20-10M111 99l29 29M62 64q-22 8-16 25M136 69q24 12 30-17"/>
+<g fill="white"><path d="M49 105l-9-6q-8-4-12 8l-7 22q10 6 19-9l7-1Z"/><path d="M131 124l13 13h31q2-15-20-13l-9-11Z"/><path d="M154 54q-10-19-3-19l7 6q6-19 12-10 12-1 11 11l-6 10-10 6Z"/><path d="M36 87q13-9 20 1l2 11q-5 4-8-3-9 11-16 0Z"/></g>
+<g transform="rotate(12 100 59)"><ellipse fill="#f79528" cx="94" cy="58" rx="43" ry="48"/><ellipse fill="#ffce46" cx="104" cy="58" rx="42" ry="48"/><ellipse stroke="#ef9b27" cx="104" cy="58" rx="34" ry="40"/>
+<path d="M52 48h10M52 58h9M54 69h9M58 80h9"/><path stroke-width="6" d="M102 42v11M122 42v11"/><path d="M91 66q17 25 37-1M88 69l6-6"/></g>
+<path fill="#ffce46" d="M46 6l3 10 10 4-10 3-3 10-3-10-10-3 10-4ZM178 85l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/></svg></div>
+<form><section>
+<div class="pools">
+<div><label for="cash"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5 12h.2M19 12h-.2"/></svg>Cash tips</label><div class="field">€<input id="cash" inputmode="decimal" placeholder="0.00"></div></div>
+<div><label for="card"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Card tips</label><div class="field">€<input id="card" inputmode="decimal" placeholder="0.00"></div></div>
+</div>
+<div class="flex controls"><h2>Team <small id="count"></small></h2><div class="flex">
+<button type="button" id="remove" title="Remove last person"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Remove</button>
+<button type="button" id="add"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Add person</button></div></div>
+<div id="team"></div>
+<div class="flex summary"><span>Total hours <b id="hours"></b></span><span>Total tips <b id="total"></b></span></div>
+<p role="alert" id="error" hidden></p>
+<button id="calc">Calculate <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</section></form>
+<section id="results" tabindex="-1" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names='Nova|Night Owl|Blaze|Volt|Silver Fox|Comet|Captain Ace|Frost|Thunder|Star Bolt|Shadow|Rocket|Iron Hawk|Flash Fire|Solaris|Echo|Tempest|Vortex|Moon Ray|Titan'.split('|')
+let people=[]
+const euro=c=>'€'+(c/100).toFixed(2)
+function cents(id){
+ const value=$(id).value.trim().replace(',','.')
+ if(!value)return 0
+ if(!/^(?:\d{1,9}(?:\.\d{0,2})?|\.\d{1,2})$/.test(value))return NaN
+ return Math.round(Number(value)*100)
+}
+const duration=h=>Math.floor(h)+'h'+(h%1?' 30m':'')
+const sum=()=>people.reduce((s,p)=>s+p.hours,0)
+function update(){
+ $('results').hidden=$('error').hidden=true
+ $('count').textContent=people.length
+ $('remove').disabled=people.length<=1
+ $('hours').textContent=duration(sum())
+ const total=cents('cash')+cents('card')
+ $('total').textContent=isNaN(total)?'—':euro(total)
+}
+function add(){
+ let pool=names.filter(name=>!people.some(p=>p.name===name))
+ let name=pool.length?pool[Math.floor(Math.random()*pool.length)]:'Hero '+(people.length+1)
+ const color=['#ff9582','#b4acf9','#ffd169','#8dddc3','#95cffa'][people.length%5]
+ const person={name,hours:8}
+ people.push(person)
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML=`<div class="name"><svg viewBox="0 0 40 40" stroke="none" style="stroke:none"><circle cx="20" cy="20" r="20" fill="${color}"/><path fill="#321e32" d="M5 14Q16 14 20 18Q24 14 35 14L32 24Q27 30 20 24Q13 30 8 24Z"/><path fill="white" d="M10 19l7 2q-5 5-7-2M30 19l-7 2q5 5 7-2"/></svg>${name}</div><input aria-label="${name} hours" type="range" min="0" max="24" step="0.5" value="8"><output></output>`
+ const slider=row.querySelector('input')
+ slider.oninput=()=>{
+ person.hours=+slider.value
+ slider.style.setProperty('--p',person.hours/24*100+'%')
+ row.lastElementChild.value=duration(person.hours)
+ slider.setAttribute('aria-valuetext',duration(person.hours))
+ update()
+ }
+ $('team').append(row)
+ slider.oninput()
+}
+$('add').onclick=add
+$('remove').onclick=()=>{if(people.length>1){people.pop();$('team').lastChild.remove();update()}}
+$('cash').oninput=$('card').oninput=update
+function reset(){
+ document.querySelector('form').reset()
+ people=[]
+ $('team').replaceChildren()
+ add();add()
+}
+$('reset').onclick=reset
+reset()
+// Allocate whole cents first, then give spare cents to the largest remainders.
+function split(amount,hours,reverse=false){
+ const total=hours.reduce((a,b)=>a+b)
+ const shares=hours.map(h=>Math.floor(amount*h/total))
+ const order=hours.map((h,i)=>({i,r:amount*h%total})).sort((a,b)=>b.r-a.r||(reverse?b.i-a.i:a.i-b.i))
+ const spare=amount-shares.reduce((a,b)=>a+b)
+ for(let j=0;j<spare;j++)shares[order[j].i]++
+ return shares
+}
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const cash=cents('cash'),card=cents('card'),hours=people.map(p=>p.hours*2)
+ function fail(msg,id){$('error').hidden=false;$('error').textContent=msg;$(id).focus()}
+ if(isNaN(cash+card))return fail('Enter a positive amount or zero, with up to 9 digits and 2 decimal places.',isNaN(cash)?'cash':'card')
+ if(!sum())return fail('Set at least one shift above zero hours.','calc')
+ const a=split(cash,hours),b=split(card,hours,true)
+ const line=(name,x,y)=>`<tr><th>${name}</th><td>${euro(x)}</td><td>${euro(y)}</td><td>${euro(x+y)}</td></tr>`
+ const result=$('results')
+ result.innerHTML=`<h2>Tip breakdown</h2><p>Hourly rates (rounded)</p><p>Cash ${euro(cash/sum())} · Card ${euro(card/sum())}</p><table><thead><tr><th>Person</th><th>Cash</th><th>Card</th><th>Total</th></tr></thead><tbody>${people.map((p,i)=>line(p.name,a[i],b[i])).join('')}</tbody><tfoot>${line('Total',cash,card)}</tfoot></table>`
+ result.hidden=false
+ result.focus({preventScroll:true})
+ result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'})
+}
+</script></html>
