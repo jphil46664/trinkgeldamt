@@ -393,14 +393,14 @@ function split(amount,hours,reverse=false){
 }
 document.querySelector('form').onsubmit=e=>{
  e.preventDefault()
- const cash=cents('cash'),card=cents('card'),hours=people.map(p=>p.hours*2)
+ const cash=cents('cash'),card=cents('card'),hours=people.map(p=>p.hours*2),totalHours=sum()
  function fail(msg,id){$('error').hidden=false;$('error').textContent=msg;$(id).focus()}
  if(isNaN(cash+card))return fail('Enter a positive amount or zero, with up to 9 digits and 2 decimal places.',isNaN(cash)?'cash':'card')
- if(!sum())return fail('Set at least one shift above zero hours.','calc')
+ if(!totalHours)return fail('Set at least one shift above zero hours.','calc')
  const a=split(cash,hours),b=split(card,hours,true)
  const line=(name,x,y)=>`<tr><th>${name}</th><td>${euro(x)}</td><td>${euro(y)}</td><td>${euro(x+y)}</td></tr>`
  const result=$('results')
- result.innerHTML=`<h2>Tip breakdown</h2><p>Hourly rates (rounded)</p><p>Cash ${euro(cash/sum())} · Card ${euro(card/sum())}</p><table><thead><tr><th>Person</th><th>Cash</th><th>Card</th><th>Total</th></tr></thead><tbody>${people.map((p,i)=>line('',a[i],b[i])).join('')}</tbody><tfoot>${line('Total',cash,card)}</tfoot></table>`
+ result.innerHTML=`<h2>Tip breakdown</h2><p>Hourly rates (rounded)</p><p>Cash ${euro(cash/totalHours)} · Card ${euro(card/totalHours)} · <span id="result-hours" style="white-space:nowrap">Total hours ${duration(totalHours)}</span></p><table><thead><tr><th>Person</th><th>Cash</th><th>Card</th><th>Total</th></tr></thead><tbody>${people.map((p,i)=>line('',a[i],b[i])).join('')}</tbody><tfoot>${line('Total',cash,card)}</tfoot></table>`
  result.querySelectorAll('tbody th').forEach((cell,i)=>cell.textContent=people[i].name)
  result.hidden=false
  result.focus({preventScroll:true})
